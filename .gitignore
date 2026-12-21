@@ -1,0 +1,11 @@
+# Hasil render dan uji lokal
+*.mp4
+job.json
+hasil.json
+uji/
+__pycache__/
+*.pyc
+
+# Rahasia jangan pernah masuk repo
+.env
+*.env
