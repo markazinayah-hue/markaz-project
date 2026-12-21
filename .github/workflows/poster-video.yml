@@ -1,0 +1,81 @@
+name: Poster jadi video diam (TikTok)
+
+on:
+  repository_dispatch:
+    types: [poster-video]
+  workflow_dispatch:
+    inputs:
+      job:
+        description: 'JSON job, mis. {"id":"JOB-123","images":["https://..."]}'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: poster-video-${{ github.event.client_payload.id || fromJSON(github.event.inputs.job || '{}').id || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      # Nilai secret tidak pernah ditampilkan di log.
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Pasang ffmpeg dan Pillow
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python3 -m pip install --upgrade pillow
+
+      - name: Tulis job.json
+        env:
+          CLIENT_PAYLOAD: ${{ toJSON(github.event.client_payload) }}
+          INPUT_JOB: ${{ github.event.inputs.job }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys
+          raw = os.environ.get("INPUT_JOB") or os.environ.get("CLIENT_PAYLOAD") or ""
+          try:
+              job = json.loads(raw)
+          except Exception as exc:
+              sys.exit(f"job bukan JSON valid: {exc}")
+          job_id = str(job.get("id") or "")
+          if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", job_id):
+              sys.exit("id hanya boleh [A-Za-z0-9_-]{1,80}")
+          if not job.get("images"):
+              sys.exit("images tidak boleh kosong")
+          with open("job.json", "w", encoding="utf-8") as fh:
+              json.dump(job, fh)
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as fh:
+              fh.write(f"JOB_ID={job_id}\n")
+          print(f"job diterima: {job_id}, {len(job['images'])} gambar")
+          PY
+
+      - name: Render video diam (tanpa musik, minimal 15 detik)
+        run: python3 poster_video.py job.json video.mp4 > hasil.json && cat hasil.json
+
+      - name: Unggah hasil.json ke R2 (lebih dulu)
+        run: |
+          aws s3 cp hasil.json "s3://${R2_BUCKET}/video/poster/${JOB_ID}.json" \
+            --endpoint-url "${R2_ENDPOINT}" \
+            --content-type "application/json"
+
+      - name: Unggah video ke R2 (terakhir, tanda selesai)
+        run: |
+          aws s3 cp video.mp4 "s3://${R2_BUCKET}/video/poster/${JOB_ID}.mp4" \
+            --endpoint-url "${R2_ENDPOINT}" \
+            --content-type "video/mp4"
