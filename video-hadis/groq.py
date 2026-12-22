@@ -52,9 +52,9 @@ def potong(asli, tunjuk):
 
 AR = {"type": "string"}
 def pilih(calon, konteks):
-    daftar = "\n".join(f"{i}. {re.sub(r'\s+', ' ', c['id'])[:420]}" for i, c in enumerate(calon))
-    j = tanya("Anda membantu editor video dakwah. Pilih tiga hadis terbaik, terbaik lebih dulu, untuk video 30 detik bagi masyarakat umum. "
-              "Syarat: sabda Nabi yang utuh, singkat, langsung bisa diamalkan atau direnungkan, dan maknanya tidak mudah disalahpahami tanpa penjelasan. "
+    daftar = "\n".join(f"{i}. {re.sub(r'\s+', ' ', c['id'])[:600]}" for i, c in enumerate(calon))
+    j = tanya("Anda membantu editor video dakwah. Pilih tiga hadis terbaik, terbaik lebih dulu, untuk video 30 sampai 40 detik bagi masyarakat umum. "
+              "Syarat: sabda Nabi yang utuh, tidak terlalu panjang (matan paling banyak sekitar 30 kata Arab), langsung bisa diamalkan atau direnungkan, dan maknanya tidak mudah disalahpahami tanpa penjelasan. "
               "Hindari: hukuman, perang, fitnah akhir zaman, hukum fikih rinci, perselisihan, urusan suami istri, dan hadis yang terpotong.",
               f"{konteks}\n\n{daftar}", {"nomor": {"type": "array", "items": {"type": "integer"}}})
     return [calon[n] for n in dict.fromkeys(j["nomor"]) if 0 <= n < len(calon)][:3]
@@ -81,7 +81,7 @@ def matan(h):
         return None
     m = rapikan(a[1], i[1])
     judul = re.sub(r"[\"“”*.]", "", j["judul"]).strip()
-    if not m or not 2 <= len(judul.split()) <= 6 or not 3 <= len(m["ar"].split()) <= 16 or len(m["id"].split()) > 26:
+    if not m or not 2 <= len(judul.split()) <= 6 or not 3 <= len(m["ar"].split()) <= 30 or len(m["id"].split()) > 50:
         return None
     t = tanya("Anda pemeriksa akhir yang ketat. layak = true hanya bila SEMUA benar: (1) teks Arab adalah sabda yang utuh, bukan potongan kalimat; "
               "(2) terjemah sepadan dengan teks Arabnya; (3) judul jujur sesuai isi; (4) pantas dibaca umum tanpa penjelasan tambahan.",

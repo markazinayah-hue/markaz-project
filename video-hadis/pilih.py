@@ -28,7 +28,7 @@ def dari_maktabah(tgl, riwayat, konteks, lewati):
     for kol, boleh in hadis.KITAB.items():
         for k, _, h in hadis.semua(kol):
             ar, idn, ref = h.get("ar") or "", h.get("id") or "", f"{kol}:{h['n']}"
-            if int(float(k)) in boleh and ref not in pernah and "bersabda" in idn and bersanad(ar) and len(ar.split()) <= 60 and len(idn.split()) <= 85:
+            if int(float(k)) in boleh and ref not in pernah and "bersabda" in idn and bersanad(ar) and len(ar.split()) <= 90 and len(idn.split()) <= 120:
                 calon.append({"ref": ref, "ar": ar, "id": idn})
     random.Random(str(tgl)).shuffle(calon)
     for c in groq.pilih(calon[:12], konteks):
