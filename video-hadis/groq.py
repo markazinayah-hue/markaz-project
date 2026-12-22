@@ -53,11 +53,11 @@ def potong(asli, tunjuk):
 AR = {"type": "string"}
 def pilih(calon, konteks):
     daftar = "\n".join(f"{i}. {re.sub(r'\s+', ' ', c['id'])[:600]}" for i, c in enumerate(calon))
-    j = tanya("Anda membantu editor video dakwah. Pilih tiga hadis terbaik, terbaik lebih dulu, untuk video 30 sampai 40 detik bagi masyarakat umum. "
+    j = tanya("Anda membantu editor video dakwah. Pilih lima hadis terbaik, terbaik lebih dulu, untuk video 30 sampai 40 detik bagi masyarakat umum. "
               "Syarat: sabda Nabi yang utuh, tidak terlalu panjang (matan paling banyak sekitar 30 kata Arab), langsung bisa diamalkan atau direnungkan, dan maknanya tidak mudah disalahpahami tanpa penjelasan. "
-              "Hindari: hukuman, perang, fitnah akhir zaman, hukum fikih rinci, perselisihan, urusan suami istri, dan hadis yang terpotong.",
+              "Hindari: hukuman, perang, fitnah akhir zaman, hukum fikih rinci, perselisihan, urusan suami istri, hadis yang terpotong, dan sabda yang baru dipahami bila diketahui pertanyaan atau kisahnya.",
               f"{konteks}\n\n{daftar}", {"nomor": {"type": "array", "items": {"type": "integer"}}})
-    return [calon[n] for n in dict.fromkeys(j["nomor"]) if 0 <= n < len(calon)][:3]
+    return [calon[n] for n in dict.fromkeys(j["nomor"]) if 0 <= n < len(calon)][:5]
 
 
 def matan(h):
@@ -70,13 +70,15 @@ def matan(h):
     if not a or not i:
         return None
     from hadis import polos, rapikan
-    dep, bel = polos(a[0]), lambda t: re.split(r'["“”«»]', t)[0]
+    dep = polos(a[0])
     if not re.search(r"(النبي|رسول الله)", dep) or not re.search(r"(قال|يقول|فقال)\W*$", dep):
         return None                                   # matan harus tepat sesudah "beliau bersabda"
     if not re.search(r"bersabda[,:]?\s*[\"“'‘]?\s*$", i[0]):
         return None
-    if re.search(r"\w", bel(a[2])) or re.search(r"\w", bel(i[2])):
-        return None                                   # sabda belum selesai: jangan dipotong di tengah
+    if re.search(r"\w", a[2]) or re.search(r"\w", i[2]):
+        return None                                   # hadis harus berakhir di sabda itu: tanpa sambungan, dialog, atau tambahan perawi
+    if re.search(r"(سئل|سأل|ساله|جاء رجل|رجلا|قالوا|قيل)", dep) or re.search(r"(?i)bertanya|ditanya|seorang (laki|lelaki|pria|wanita|perempuan)", i[0]):
+        return None                                   # sabda yang menjawab pertanyaan atau peristiwa butuh konteks
     if re.search(r"(حدثنا|اخبرنا|أخبرنا|حدثني)", polos(a[1])):
         return None
     m = rapikan(a[1], i[1])
@@ -84,8 +86,8 @@ def matan(h):
     if not m or not 2 <= len(judul.split()) <= 6 or not 3 <= len(m["ar"].split()) <= 30 or len(m["id"].split()) > 50:
         return None
     t = tanya("Anda pemeriksa akhir yang ketat. layak = true hanya bila SEMUA benar: (1) teks Arab adalah sabda yang utuh, bukan potongan kalimat; "
-              "(2) terjemah sepadan dengan teks Arabnya; (3) judul jujur sesuai isi; (4) pantas dibaca umum tanpa penjelasan tambahan.",
-              f"Judul: {judul}\nArab: {m['ar']}\nTerjemah: {m['id']}", {"alasan": AR, "layak": {"type": "boolean"}})
+              "(2) terjemah sepadan dengan teks Arabnya; (3) judul jujur sesuai isi; (4) pantas dibaca umum tanpa penjelasan tambahan; (5) maknanya sempurna berdiri sendiri: tidak bergantung pada pertanyaan, peristiwa, kalimat sebelum atau sesudahnya yang ada di hadis lengkap, dan tidak merujuk 'itu' atau 'mereka' yang tidak jelas. Bila ragu, layak = false.",
+              f"Judul: {judul}\nArab: {m['ar']}\nTerjemah: {m['id']}\nHadis lengkap: {h['ar']}", {"alasan": AR, "layak": {"type": "boolean"}})
     if not t["layak"]:
         print("Ditolak peninjau:", judul, "|", t["alasan"][:160])
         return None

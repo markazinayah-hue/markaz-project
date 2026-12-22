@@ -22,13 +22,18 @@ def bersanad(ar):
     return bool(re.search("حدثن|[أا]خبرن|[أا]نب[أا]ن", awal))
 
 
+def utuh(idn):
+    """Saringan awal: terjemah berakhir pada kutipan sabda dan bukan jawaban atas pertanyaan."""
+    return bool(re.search(r"[\"'”’»]\W*$", idn)) and not re.search(r"(?i)bertanya|ditanya", idn)
+
+
 def dari_maktabah(tgl, riwayat, konteks, lewati):
     """Groq memilih dari seluruh Maktabah (Bukhari dan Muslim, kitab bertema umum) lalu menunjuk matannya."""
     pernah, calon = {r["ref"] for r in riwayat} | set(lewati), []
     for kol, boleh in hadis.KITAB.items():
         for k, _, h in hadis.semua(kol):
             ar, idn, ref = h.get("ar") or "", h.get("id") or "", f"{kol}:{h['n']}"
-            if int(float(k)) in boleh and ref not in pernah and "bersabda" in idn and bersanad(ar) and len(ar.split()) <= 90 and len(idn.split()) <= 120:
+            if int(float(k)) in boleh and ref not in pernah and "bersabda" in idn and bersanad(ar) and len(ar.split()) <= 90 and len(idn.split()) <= 120 and utuh(idn):
                 calon.append({"ref": ref, "ar": ar, "id": idn})
     random.Random(str(tgl)).shuffle(calon)
     for c in groq.pilih(calon[:12], konteks):
