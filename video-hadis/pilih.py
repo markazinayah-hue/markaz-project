@@ -56,10 +56,21 @@ def dari_maktabah(tgl, riwayat, konteks, lewati, ramadan=False):
         print("Dilewati, matan tidak lolos uji:", c["ref"])
 
 
+def kolam():
+    return json.loads((SINI / "kolam.json").read_text(encoding="utf-8"))
+
+
+def riwayat_baca():
+    f = SINI / "riwayat.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
+
+
 def pilih(tgl, ref=None, lewati=()):
-    kolam = json.loads((SINI / "kolam.json").read_text(encoding="utf-8"))
+    d = SINI / "ditolak.json"                  # hadis yang pernah diganti peninjau tidak dipakai lagi
+    lewati = set(lewati) | set(json.loads(d.read_text(encoding="utf-8")) if d.exists() and not ref else [])
+    kolam_ = kolam()
     if ref:
-        ada = [k for k in kolam if k["ref"] == ref]
+        ada = [k for k in kolam_ if k["ref"] == ref]
         if ada:
             return ada[0], "diminta"
         if not re.fullmatch(r"(bukhari|muslim):[\d.]+", ref):
@@ -68,7 +79,7 @@ def pilih(tgl, ref=None, lewati=()):
     f = SINI / "riwayat.json"
     riwayat = json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
     musim = musim_tanggal(tgl)
-    boleh = [k for k in kolam if k.get("musim") in (None, musim) and k["ref"] not in lewati]
+    boleh = [k for k in kolam_ if k.get("musim") in (None, musim) and k["ref"] not in lewati]
     # paling lama tidak dipakai lebih dulu; yang belum pernah dipakai paling depan
     pakai = {r["ref"]: i for i, r in enumerate(riwayat)}
     boleh.sort(key=lambda k: pakai.get(k["ref"], -1))
@@ -93,5 +104,5 @@ def pilih(tgl, ref=None, lewati=()):
 def catat(tgl, k):
     f = SINI / "riwayat.json"
     r = json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
-    r = [x for x in r if x["tanggal"] != str(tgl)] + [{"tanggal": str(tgl), "ref": k["ref"], "judul": k["judul"]}]
+    r = [x for x in r if x["tanggal"] != str(tgl)] + [{"tanggal": str(tgl), **{x: k[x] for x in ("ref", "judul", "ar", "id", "sumber") if x in k}}]
     f.write_text("[\n" + ",\n".join(" " + json.dumps(x, ensure_ascii=False) for x in r[-400:]) + "\n]\n", encoding="utf-8")

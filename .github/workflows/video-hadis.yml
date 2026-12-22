@@ -3,6 +3,9 @@ name: Video hadis harian
 on:
   schedule:
     - cron: '17 2 * * *' # 05.17 waktu Riyadh, setiap hari
+  push:
+    branches: [main]
+    paths: [video-hadis/perbaikan.json]
   repository_dispatch:
     types: [video-hadis]
   workflow_dispatch:
@@ -47,7 +50,9 @@ jobs:
           GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL }} # opsional
           GEMINI_VOICE: ${{ vars.GEMINI_VOICE }} # opsional, bawaan Charon
           REF: ${{ github.event.inputs.ref || github.event.client_payload.ref }}
-        run: python3 video-hadis/stok.py "$REF"
+        run: |
+          python3 video-hadis/perbaiki.py
+          if [ "$GITHUB_EVENT_NAME" != push ]; then python3 video-hadis/stok.py "$REF"; fi
       - name: Simpan hasil di GitHub (3 hari)
         if: hashFiles('video-hadis/keluar/*.mp4') != ''
         uses: actions/upload-artifact@v4
@@ -67,7 +72,7 @@ jobs:
         run: |
           git config user.name video-hadis
           git config user.email actions@users.noreply.github.com
-          git add video-hadis/riwayat.json video-hadis/stok.json video-hadis/suara_tetap
+          git add video-hadis/riwayat.json video-hadis/stok.json video-hadis/perbaikan.json video-hadis/ditolak.json video-hadis/suara_tetap
           git diff --cached --quiet && exit 0
           git commit -m "Riwayat video hadis"
           git pull --rebase origin "${GITHUB_REF_NAME}"

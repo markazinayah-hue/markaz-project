@@ -76,11 +76,17 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("--ref", default=""); a.add_argument("--tanggal", default=""); a.add_argument("--keluar", default=str(SINI / "keluar"))
     a.add_argument("--catat", action="store_true", help="tulis riwayat.json")
+    a.add_argument("--judul", default=""); a.add_argument("--revisi", default="")
     a = a.parse_args()
     tgl = datetime.date.fromisoformat(a.tanggal) if a.tanggal else datetime.datetime.now(ZoneInfo("Asia/Riyadh")).date()
     lewati = set()
     for _ in range(3):                                # bila bacaannya tidak lolos, coba hadis lain
-        k, cara = pilih.pilih(tgl, a.ref.strip() or None, lewati)
+        lama = next((r for r in pilih.riwayat_baca() if r["tanggal"] == str(tgl) and r["ref"] == a.ref and r.get("ar")), None) if a.judul else None
+        k, cara = (dict(lama), "perbaikan") if lama else pilih.pilih(tgl, a.ref.strip() or None, lewati)
+        if a.judul:
+            if "ar" not in k and not any(x["ref"] == k["ref"] for x in pilih.kolam()):
+                sys.exit(k["ref"] + ": teks lama tidak tersimpan, pakai {\"ganti\": true}")
+            k = {**k, "judul": a.judul}
         try:
             return susun(a, tgl, k, cara)
         except suara.Ditahan as e:
@@ -134,7 +140,7 @@ def susun(a, tgl, k, cara):
         html = SINI / ".kerja.html"
         html.write_text((SINI / "templat.html").read_text(encoding="utf-8").replace("/*DATA*/null", json.dumps(data, ensure_ascii=False).replace("</", "<\\/")), encoding="utf-8")
         out = Path(a.keluar); out.mkdir(parents=True, exist_ok=True)
-        idv = f"hadis-{tgl}-" + re.sub(r"\W", "-", k["ref"])
+        idv = f"hadis-{tgl}-" + re.sub(r"\W", "-", k["ref"]) + (f"-r{a.revisi}" if a.revisi else "")
         rekam(html, total, out / f"{idv}.png", tmp / "v.mp4"); html.unlink()
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(tmp / "v.mp4"), "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", str(tmp / "s.f32"),
             "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", str(SR), "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-shortest", "-movflags", "+faststart", str(out / f"{idv}.mp4")], check=True)
@@ -144,7 +150,7 @@ def susun(a, tgl, k, cara):
              "caption": cap, "video": f"video/hadis/{idv}.mp4", "sampul": f"video/hadis/{idv}.png", "durasi": round(total, 1), "pembaca": dari, "pemilih": cara,
              "kecocokan_bacaan": cocok and round(cocok, 3), "siap_terbit": cocok is not None}
     (out / f"{idv}.json").write_text(json.dumps(hasil, ensure_ascii=False, indent=1), encoding="utf-8")
-    if a.catat: pilih.catat(tgl, k)
+    if a.catat: pilih.catat(tgl, {**k, "ar": m["ar"], "id": m["id"], "sumber": sumber})
     print(f"Selesai: {idv}.mp4, {total:.1f} detik, pembaca Arab: {dari['ar']}")
 
 
