@@ -56,7 +56,7 @@ def rapikan(ar, idn):
     return {"ar": ar, "id": idn}
 
 
-def semua(koleksi):
+def semua(koleksi, kitab=None):
     d = muat("daftar.json")[koleksi]
     judul = {str(x[0]): x[2] for x in d}
     g = 0
@@ -66,6 +66,8 @@ def semua(koleksi):
         except Exception:
             break
         for k, daftar in isi.items():
+            if kitab and int(float(k)) not in kitab:
+                continue
             for h in daftar:
                 yield k, judul.get(k, ""), h
         g += 1

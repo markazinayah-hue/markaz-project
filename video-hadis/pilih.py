@@ -27,13 +27,26 @@ def utuh(idn):
     return bool(re.search(r"[\"'”’»]\W*$", idn)) and not re.search(r"(?i)bertanya|ditanya", idn)
 
 
-def dari_maktabah(tgl, riwayat, konteks, lewati):
+# Tema Ramadan: tambah kitab puasa, tarawih, dan Lailatul Qadar; hanya yang menyebut hal Ramadan
+KITAB_RAMADAN = {"bukhari": {2, 3, 30, 31, 32, 66, 78, 80, 81, 97}, "muslim": {1, 6, 13, 14, 38, 45, 47, 48, 49, 50, 55}}
+KATA_RAMADAN = re.compile(r"(?i)rama[dz]h?an|lailatul ?qadar|malam (al-)?qadar|sahur|berbuka|orang yang (ber)?puasa|rayy?an")
+
+
+def musim_tanggal(tgl):
+    """Ramadan diangkat sejak 20 Rajab (1448 H: sekitar awal Januari 2027) sampai akhir Ramadan."""
+    bln, hr = bulan_hijriah(tgl)
+    if bln in (8, 9) or (bln == 7 and hr >= 20):
+        return "ramadan"
+    return "syawal" if bln == 10 else None
+
+
+def dari_maktabah(tgl, riwayat, konteks, lewati, ramadan=False):
     """Groq memilih dari seluruh Maktabah (Bukhari dan Muslim, kitab bertema umum) lalu menunjuk matannya."""
     pernah, calon = {r["ref"] for r in riwayat} | set(lewati), []
-    for kol, boleh in hadis.KITAB.items():
-        for k, _, h in hadis.semua(kol):
+    for kol, boleh in (KITAB_RAMADAN if ramadan else hadis.KITAB).items():
+        for k, _, h in hadis.semua(kol, boleh):
             ar, idn, ref = h.get("ar") or "", h.get("id") or "", f"{kol}:{h['n']}"
-            if int(float(k)) in boleh and ref not in pernah and "bersabda" in idn and bersanad(ar) and len(ar.split()) <= 90 and len(idn.split()) <= 120 and utuh(idn):
+            if int(float(k)) in boleh and ref not in pernah and "bersabda" in idn and bersanad(ar) and len(ar.split()) <= 90 and len(idn.split()) <= 120 and utuh(idn) and (not ramadan or KATA_RAMADAN.search(idn)):
                 calon.append({"ref": ref, "ar": ar, "id": idn})
     random.Random(str(tgl)).shuffle(calon)
     for c in groq.pilih(calon[:12], konteks):
@@ -54,23 +67,26 @@ def pilih(tgl, ref=None, lewati=()):
         return {"ref": ref, "judul": "Hadis Hari Ini"}, "diminta"
     f = SINI / "riwayat.json"
     riwayat = json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
-    bln, hr = bulan_hijriah(tgl)
-    musim = "ramadan" if bln == 9 or (bln == 8 and hr >= 20) else "syawal" if bln == 10 else None
+    musim = musim_tanggal(tgl)
     boleh = [k for k in kolam if k.get("musim") in (None, musim) and k["ref"] not in lewati]
     # paling lama tidak dipakai lebih dulu; yang belum pernah dipakai paling depan
     pakai = {r["ref"]: i for i, r in enumerate(riwayat)}
     boleh.sort(key=lambda k: pakai.get(k["ref"], -1))
     khusus = [k for k in boleh if musim and k.get("musim") == musim and k["ref"] not in {r["ref"] for r in riwayat[-30:]}]
-    if khusus:
-        return khusus[0], "musim"
     if groq.ada():
         hari = "Senin Selasa Rabu Kamis Jumat Sabtu Ahad".split()[tgl.weekday()]
-        try:
-            k = dari_maktabah(tgl, riwayat, f"Hari {hari}. Jangan mengulang tema terakhir: " + "; ".join(r["judul"] for r in riwayat[-7:]), lewati)
-            if k:
-                return k, "groq"
-        except Exception as e:
-            print("Groq dilewati:", type(e).__name__, str(e)[:200])
+        dasar = f"Hari {hari}. Jangan mengulang tema terakhir: " + "; ".join(r["judul"] for r in riwayat[-7:])
+        # musim Ramadan: cari hadis Ramadan dulu; bila habis atau tidak lolos, hadis keutamaan umum
+        for ramadan in ([True, False] if musim == "ramadan" and not khusus else [False] if not khusus else []):
+            try:
+                tema = " Utamakan keutamaan Ramadan, puasa, sahur, berbuka, tarawih, atau Lailatul Qadar." if ramadan else ""
+                k = dari_maktabah(tgl, riwayat, dasar + "." + tema, lewati, ramadan)
+                if k:
+                    return k, "groq"
+            except Exception as e:
+                print("Groq dilewati:", type(e).__name__, str(e)[:200])
+    if khusus:
+        return khusus[0], "musim"
     return boleh[0], "bergiliran"
 
 
