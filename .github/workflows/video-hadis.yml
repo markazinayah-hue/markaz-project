@@ -22,7 +22,7 @@ concurrency:
 jobs:
   buat:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 45
     env:
       R2_BUCKET: ${{ secrets.R2_BUCKET }}
       R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
@@ -47,30 +47,27 @@ jobs:
           GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL }} # opsional
           GEMINI_VOICE: ${{ vars.GEMINI_VOICE }} # opsional, bawaan Charon
           REF: ${{ github.event.inputs.ref || github.event.client_payload.ref }}
-        run: python3 video-hadis/buat.py --ref "$REF" --catat
-      - name: Simpan hasil di GitHub (7 hari)
+        run: python3 video-hadis/stok.py "$REF"
+      - name: Simpan hasil di GitHub (3 hari)
+        if: hashFiles('video-hadis/keluar/*.mp4') != ''
         uses: actions/upload-artifact@v4
         with:
           name: video-hadis
           path: video-hadis/keluar/
-          retention-days: 7
-      - name: Kirim ke R2 (terbaru.json paling akhir, tanda selesai)
-        if: env.R2_BUCKET != ''
-        working-directory: video-hadis/keluar
+          retention-days: 3
+      - name: Kirim ke R2 (antre.json paling akhir, tanda selesai)
+        if: env.R2_BUCKET != '' && hashFiles('video-hadis/keluar/*.mp4') != ''
         run: |
-          J=$(ls hadis-*.json); ID=${J%.json}
-          up() { aws s3 cp "$1" "s3://${R2_BUCKET}/video/hadis/$2" --endpoint-url "${R2_ENDPOINT}" --content-type "$3"; }
-          up "$ID.png" "$ID.png" image/png
-          up "$ID.mp4" "$ID.mp4" video/mp4
-          up "$J" "$J" application/json
-          # bacaan yang belum diperiksa tidak diteruskan ke Publisher
-          python3 -c "import json,sys; sys.exit(not json.load(open('$J'))['siap_terbit'])" || { echo "Belum diperiksa: tidak diteruskan"; exit 0; }
-          aws s3 cp "$J" "s3://${R2_BUCKET}/video/hadis/terbaru.json" --endpoint-url "${R2_ENDPOINT}" --content-type application/json --cache-control no-cache
+          s3="s3://${R2_BUCKET}/video/hadis"
+          for f in video-hadis/keluar/*.mp4; do aws s3 cp "$f" "$s3/$(basename "$f")" --endpoint-url "${R2_ENDPOINT}" --content-type video/mp4; done
+          aws s3 cp "$s3/antre.json" /tmp/lama.json --endpoint-url "${R2_ENDPOINT}" || echo "Antrean belum ada"
+          python3 video-hadis/antre.py /tmp/lama.json video-hadis/keluar /tmp/antre.json
+          aws s3 cp /tmp/antre.json "$s3/antre.json" --endpoint-url "${R2_ENDPOINT}" --content-type application/json --cache-control no-cache
       - name: Simpan riwayat
         run: |
           git config user.name video-hadis
           git config user.email actions@users.noreply.github.com
-          git add video-hadis/riwayat.json video-hadis/suara_tetap
+          git add video-hadis/riwayat.json video-hadis/stok.json video-hadis/suara_tetap
           git diff --cached --quiet && exit 0
           git commit -m "Riwayat video hadis"
           git pull --rebase origin "${GITHUB_REF_NAME}"
