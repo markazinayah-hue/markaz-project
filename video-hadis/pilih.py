@@ -16,13 +16,19 @@ def bulan_hijriah(tgl):
         return 0, 0
 
 
+def bersanad(ar):
+    """Hanya riwayat yang sanadnya disebut dari awal; mu'allaq (mis. di Shahih al-Bukhari) dilewati."""
+    awal = " ".join(re.sub(r"[\u0610-\u061a\u064b-\u065f\u0670\u0640]", "", ar).split()[:6])
+    return bool(re.search("حدثن|[أا]خبرن|[أا]نب[أا]ن", awal))
+
+
 def dari_maktabah(tgl, riwayat, konteks, lewati):
     """Groq memilih dari seluruh Maktabah (Bukhari dan Muslim, kitab bertema umum) lalu menunjuk matannya."""
     pernah, calon = {r["ref"] for r in riwayat} | set(lewati), []
     for kol, boleh in hadis.KITAB.items():
         for k, _, h in hadis.semua(kol):
             ar, idn, ref = h.get("ar") or "", h.get("id") or "", f"{kol}:{h['n']}"
-            if int(float(k)) in boleh and ref not in pernah and "bersabda" in idn and len(ar.split()) <= 60 and len(idn.split()) <= 85:
+            if int(float(k)) in boleh and ref not in pernah and "bersabda" in idn and bersanad(ar) and len(ar.split()) <= 60 and len(idn.split()) <= 85:
                 calon.append({"ref": ref, "ar": ar, "id": idn})
     random.Random(str(tgl)).shuffle(calon)
     for c in groq.pilih(calon[:12], konteks):
