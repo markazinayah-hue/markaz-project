@@ -1,7 +1,8 @@
 name: Hadis suara otomatis
 on:
-  schedule:
-    - cron: "0 12 * * *"
+  # Jadwal dimatikan 22 Des 2026: digantikan video-hadis.yml. Masih bisa dijalankan manual.
+  # schedule:
+  #   - cron: "0 12 * * *"
   workflow_dispatch:
 jobs:
   hadis:

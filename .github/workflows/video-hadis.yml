@@ -1,0 +1,77 @@
+name: Video hadis harian
+
+on:
+  schedule:
+    - cron: '17 2 * * *' # 05.17 waktu Riyadh, setiap hari
+  repository_dispatch:
+    types: [video-hadis]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Kosongkan untuk otomatis, atau isi mis. bukhari:6021'
+        required: false
+        type: string
+
+permissions:
+  contents: write # hanya untuk menyimpan riwayat.json agar hadis tidak berulang
+
+concurrency:
+  group: video-hadis
+  cancel-in-progress: false
+
+jobs:
+  buat:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pasang alat
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install -r video-hadis/requirements.txt
+          playwright install --with-deps chromium
+      - name: Buat video
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }} # memilih hadis dan menyimak bacaan
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }} # membacakan (Google)
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }} # opsional
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL }} # opsional
+          GEMINI_VOICE: ${{ vars.GEMINI_VOICE }} # opsional, bawaan Charon
+          REF: ${{ github.event.inputs.ref || github.event.client_payload.ref }}
+        run: python3 video-hadis/buat.py --ref "$REF" --catat
+      - name: Simpan hasil di GitHub (7 hari)
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-hadis
+          path: video-hadis/keluar/
+          retention-days: 7
+      - name: Kirim ke R2 (terbaru.json paling akhir, tanda selesai)
+        if: env.R2_BUCKET != ''
+        working-directory: video-hadis/keluar
+        run: |
+          J=$(ls hadis-*.json); ID=${J%.json}
+          up() { aws s3 cp "$1" "s3://${R2_BUCKET}/video/hadis/$2" --endpoint-url "${R2_ENDPOINT}" --content-type "$3"; }
+          up "$ID.png" "$ID.png" image/png
+          up "$ID.mp4" "$ID.mp4" video/mp4
+          up "$J" "$J" application/json
+          # bacaan yang belum diperiksa tidak diteruskan ke Publisher
+          python3 -c "import json,sys; sys.exit(not json.load(open('$J'))['siap_terbit'])" || { echo "Belum diperiksa: tidak diteruskan"; exit 0; }
+          aws s3 cp "$J" "s3://${R2_BUCKET}/video/hadis/terbaru.json" --endpoint-url "${R2_ENDPOINT}" --content-type application/json --cache-control no-cache
+      - name: Simpan riwayat
+        run: |
+          git config user.name video-hadis
+          git config user.email actions@users.noreply.github.com
+          git add video-hadis/riwayat.json video-hadis/suara_tetap
+          git diff --cached --quiet && exit 0
+          git commit -m "Riwayat video hadis"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

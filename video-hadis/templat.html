@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="id"><meta charset="utf-8"><style>
+@font-face{font-family:Am;src:url(aset/Amiri-Bold.ttf)}@font-face{font-family:An;src:url(aset/Anton-Regular.ttf)}
+@font-face{font-family:Po;font-weight:500;src:url(aset/Poppins-Medium.ttf)}@font-face{font-family:Po;font-weight:700;src:url(aset/Poppins-Bold.ttf)}
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#0F3340;font-family:Po;font-weight:500}
+.scene,.lay{position:absolute;inset:0;width:1080px;height:1920px;overflow:hidden}
+.teal{background:#0F3340;color:#F5EEDD}.cream{background:#F5EEDD;color:#0F3340}
+.saw{font-family:Am;line-height:1}.ic{height:1em;width:1.25em;display:block}
+.c{position:absolute;left:0;width:1080px;text-align:center}.big{font-family:An;font-weight:400;text-transform:uppercase;line-height:1.16}
+.row{position:absolute;left:0;width:1080px;display:flex;justify-content:center;gap:34px}
+.soc{width:112px;height:112px;border-radius:50%;background:#F5EEDD;color:#0F3340;display:flex;align-items:center;justify-content:center;font-size:58px}
+#pill{position:absolute;left:265px;top:92px;width:550px;height:100px;border-radius:50px;background:#fff;display:flex;align-items:center;justify-content:center}#pill img{width:470px}
+#isi{position:absolute;left:70px;top:240px;width:940px;height:1400px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#sab{font-size:44px;font-weight:700;color:#C8553D;margin-bottom:26px}
+#ar{font-family:Am;direction:rtl;line-height:1.75;width:100%}#ln{width:200px;height:8px;border-radius:4px;background:#E9B949;margin:34px 0 40px;flex:none}
+#tr{font-weight:700;line-height:1.42;width:100%}#src{margin-top:46px;font-size:36px;font-weight:700;padding:13px 44px;border-radius:60px;border:3px solid currentColor}
+.w{transition:none}.btn{width:210px;text-align:center;font-size:36px;font-weight:700;position:relative}
+.btn b{display:flex;width:190px;height:190px;margin:0 auto 18px;border-radius:50%;background:#E9B949;color:#0F3340;align-items:center;justify-content:center;font-size:92px;position:relative;z-index:1}
+.rip{position:absolute;left:10px;top:0;width:190px;height:190px;border-radius:50%;border:8px solid #E9B949}
+</style><body>
+<div class="scene teal" id="s0"><img src="aset/putih.png" style="position:absolute;left:290px;top:270px;width:500px">
+<div class="c" style="top:700px"><span style="background:#E9B949;color:#0F3340;border-radius:50px;padding:12px 44px;font-size:46px;font-weight:700;display:inline-block;line-height:1.4">Hadis Nabi <span class="saw">ﷺ</span></span></div>
+<div class="c" style="left:70px;width:940px;top:810px;height:520px;display:flex;align-items:center;justify-content:center"><div class="big" id="jd" style="color:#E9B949;text-wrap:balance"></div></div>
+<div class="row" style="top:1420px" id="m0"></div><div class="c" style="top:1560px;font-size:44px;font-weight:700">@markazinayah</div>
+<div class="c" style="top:1628px;font-size:34px;opacity:.85">www.markazinayah.com</div></div>
+<div class="lay" id="l1" style="background:#E9B949"></div>
+<div class="scene cream" id="s1"><div id="isi"><div id="sab">Rasulullah <span class="saw">ﷺ</span> bersabda:</div><div id="ar"></div><div id="ln"></div><div id="tr"></div><div id="src"></div></div>
+<div class="c" id="kaki" style="top:1720px;font-size:36px;font-weight:700">www.markazinayah.com</div></div>
+<div class="lay" id="l2" style="background:#E9B949"></div>
+<div class="scene teal" id="s2"><div id="A" class="scene"><div class="c big" id="b0" style="top:430px;font-size:240px;color:#E9B949">Bagikan</div><div class="c big" id="b1" style="top:725px;font-size:150px">faedah ini</div>
+<div class="row" style="top:1040px;gap:60px" id="bt"></div></div>
+<div id="F" class="scene"><img src="aset/putih.png" id="lg" style="position:absolute;left:240px;top:290px;width:600px">
+<div class="c" id="f0" style="top:760px;font-size:60px;font-weight:700">Ikuti media sosial kami</div>
+<div id="f1" style="position:absolute;left:130px;top:890px;width:820px;height:170px;border-radius:90px;background:#E9B949;color:#0F3340;display:flex;align-items:center;justify-content:center;gap:20px;font-size:68px;font-weight:700"><span id="bell" style="font-size:72px"></span><span>@markazinayah</span></div>
+<div class="row" style="top:1150px;gap:36px" id="m2"></div><div class="c" id="f2" style="top:1350px;font-size:50px;font-weight:700">www.markazinayah.com</div></div></div>
+<div id="pill"><img src="aset/panjang.png"></div>
+<script>const D=/*DATA*/null;</script><script>
+const $=i=>document.getElementById(i),E={out:x=>x>=1?1:1-2**(-10*x),io:x=>x<.5?8*x**4:1-8*(1-x)**4,back:x=>1+2.7*(x-1)**3+1.7*(x-1)**2,in:x=>x**3};
+const pr=(t,a,d,e='out')=>E[e](Math.min(1,Math.max(0,(t-a)/d)));
+$('jd').textContent=D.judul;$('src').textContent=D.sumber;$('bell').innerHTML=D.ikon.bell;
+const MED=['instagram','facebook-f','youtube','tiktok','telegram'];for(const m of['m0','m2'])$(m).innerHTML=MED.map((k,i)=>`<div class="soc" id="${m}${i}">${D.ikon[k]}</div>`).join('');
+$('bt').innerHTML=[['heart','Suka'],['comment','Komentar'],['share-nodes','Bagikan']].map(([k,t],i)=>`<div class="btn" id="bt${i}"><div class="rip" id="rp${i}"></div><b id="bb${i}">${D.ikon[k]}</b>${t}</div>`).join('');
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+$('ar').innerHTML=D.ar.map((w,i)=>`<span id="a${i}">${esc(w)}</span>`).join(' ');$('tr').innerHTML=D.tr.map((w,i)=>`<span id="t${i}">${esc(w)}</span>`).join(' ');
+// ukuran huruf menyesuaikan panjang teks supaya semua muat di satu halaman
+function muat(){let j=250;do{$('jd').style.fontSize=(j-=6)+'px'}while(j>70&&($('jd').scrollHeight>520||$('jd').scrollWidth>940));
+ let k=1.0;do{$('ar').style.fontSize=136*k+'px';$('tr').style.fontSize=Math.max(38,66*k)+'px';k-=.02}while(k>.3&&($('isi').scrollHeight>1400||[...$('isi').children].reduce((s,e)=>s+e.offsetHeight,0)>1230))}
+const op=(e,o,y=0,s=1)=>{e.style.opacity=o;e.style.transform=`translateY(${y}px) scale(${s})`};
+const arch=p=>{if(p>=1)return'none';if(p<=0)return'circle(0px at 0 0)';const w=p*3000,h=p*5200,y=960+p*1900,x=540;return`path("M${x-w/2} ${y}C${x-w/2} ${y-h*.5} ${x-w*.28} ${y-h*.85} ${x} ${y-h}C${x+w*.28} ${y-h*.85} ${x+w/2} ${y-h*.5} ${x+w/2} ${y}Z")`};
+const S1=D.s1,S2=D.s2,Q=D.q,TAP=[1.15,1.45,1.75].map(v=>S2+v);
+function seek(T){
+ for(const[l,s,a]of[['l1','s1',S1],['l2','s2',S2]]){const p=pr(T,a,.75,'io'),q=pr(T,a+.12,.75,'io');$(l).style.display=p>0&&q<1?'':'none';$(l).style.clipPath=arch(p);$(s).style.display=q>0?'':'none';$(s).style.clipPath=arch(q)}
+ $('s0').style.display=T<S1+1?'':'none';if(T>S2+1)$('s1').style.display='none';
+ let p=pr(T,S1+.5,.6);op($('sab'),p,(1-p)*40);p=pr(T,S1+.6,.7);op($('ar'),p,(1-p)*50);$('ln').style.transform=`scaleX(${pr(T,S1+.8,.6,'io')})`;
+ p=pr(T,S1+.75,.7);op($('tr'),p,(1-p)*50);p=pr(T,S1+1,.45,'back');op($('src'),Math.min(1,p*2),0,.6+.4*p);
+ // kata menyala saat dibaca; sebelum dibaca tampil redup
+ for(const[k,n]of[['a','ar'],['t','tr']])D.w[n].forEach((t,i)=>{$(k+i).style.opacity=.3+.7*pr(T,t-.06,.16,'io')});
+ p=pr(T,S2+.35,.35);op($('b0'),Math.min(1,p*3),0,2.2-1.2*p);p=pr(T,S2+.55,.5);$('b1').style.transform=`translateX(${(1-p)*1100}px)`;
+ for(let i=0;i<3;i++){p=pr(T,S2+.7+i*.12,.45,'back');op($('bt'+i),Math.min(1,p*3),0,Math.max(0,p));const d=T-TAP[i],b=$('bb'+i),r=Math.min(1,Math.max(0,d/.7));
+  b.style.transform=`scale(${d>0&&d<.35?1-.2*Math.sin(d/.35*Math.PI):1})`;b.style.background=d>.12?'#C8553D':'#E9B949';b.style.color=d>.12?'#F5EEDD':'#0F3340';$('rp'+i).style.transform=`scale(${1+r*.7})`;$('rp'+i).style.opacity=d>0?1-r:0}
+ $('A').style.transform=`translateY(${-1900*pr(T,Q-.3,.45,'in')}px)`;p=pr(T,Q+.02,.75);$('F').style.transform=`translateY(${(1-p)*1700}px)`;
+ $('f1').style.transform=`scaleX(${Math.max(0,pr(T,Q+.35,.5,'back'))})`;for(let i=0;i<5;i++){p=pr(T,Q+.7+i*.09,.5,'back');op($('m2'+i),Math.min(1,p*3),0,Math.max(0,p))}
+ p=pr(T,Q+1.1,.5);op($('f2'),p,(1-p)*50);const bd=T-Q-1;$('bell').style.transform=`rotate(${bd>0?Math.sin(bd*18)*22*Math.exp(-bd*1.3):0}deg)`;
+ $('pill').style.transform=`translateY(${-320*(1-pr(T,S1+.45,.6))-320*pr(T,Q-.3,.4,'in')}px)`;
+}
+document.fonts.ready.then(()=>{muat();seek(0);window.SIAP=true});
+if(!location.search.includes('r'))document.fonts.ready.then(()=>{const s=performance.now();(function f(){seek((performance.now()-s)/1000%D.total);requestAnimationFrame(f)})()});
+</script></body></html>
