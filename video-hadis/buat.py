@@ -134,7 +134,7 @@ def susun(a, tgl, k, cara):
         html = SINI / ".kerja.html"
         html.write_text((SINI / "templat.html").read_text(encoding="utf-8").replace("/*DATA*/null", json.dumps(data, ensure_ascii=False).replace("</", "<\\/")), encoding="utf-8")
         out = Path(a.keluar); out.mkdir(parents=True, exist_ok=True)
-        idv = f"hadis-{tgl}" + ("-" + re.sub(r"\W", "-", k["ref"]) if a.ref.strip() else "")
+        idv = f"hadis-{tgl}-" + re.sub(r"\W", "-", k["ref"])
         rekam(html, total, out / f"{idv}.png", tmp / "v.mp4"); html.unlink()
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(tmp / "v.mp4"), "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", str(tmp / "s.f32"),
             "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", str(SR), "-c:a", "aac", "-b:a", "160k", "-ac", "2", "-shortest", "-movflags", "+faststart", str(out / f"{idv}.mp4")], check=True)

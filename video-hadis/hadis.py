@@ -6,8 +6,8 @@ from pathlib import Path
 ASAL = os.environ.get("DATA_HADIS", "https://raw.githubusercontent.com/markazinayah-hue/maktabah-hadis-pembaca/main/data")
 NAMA = {"bukhari": "al-Bukhari", "muslim": "Muslim"}
 # Kitab yang temanya aman dibaca lepas dari konteks (fikih rinci, perang, dan hukuman tidak dipakai)
-KITAB = {"bukhari": {2, 3, 19, 24, 30, 51, 66, 78, 80, 81, 97},
-         "muslim": {1, 2, 12, 13, 38, 45, 47, 48, 49, 50, 55}}
+KITAB = {"bukhari": {2, 3, 66, 78, 80, 81, 97},
+         "muslim": {1, 38, 45, 47, 48, 49, 50, 55}}
 
 
 def muat(jalur):
