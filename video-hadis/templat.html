@@ -43,7 +43,7 @@ const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 $('ar').innerHTML=D.ar.map((w,i)=>`<span id="a${i}">${esc(w)}</span>`).join(' ');$('tr').innerHTML=D.tr.map((w,i)=>`<span id="t${i}">${esc(w)}</span>`).join(' ');
 // ukuran huruf menyesuaikan panjang teks supaya semua muat di satu halaman
 function muat(){let j=250;do{$('jd').style.fontSize=(j-=6)+'px'}while(j>70&&($('jd').scrollHeight>520||$('jd').scrollWidth>940));
- let k=1.0;do{$('ar').style.fontSize=136*k+'px';$('tr').style.fontSize=Math.max(38,66*k)+'px';k-=.02}while(k>.3&&($('isi').scrollHeight>1400||[...$('isi').children].reduce((s,e)=>s+e.offsetHeight,0)>1230))}
+ let k=1.0;do{$('ar').style.fontSize=104*k+'px';$('tr').style.fontSize=Math.max(36,52*k)+'px';k-=.02}while(k>.3&&($('isi').scrollHeight>1400||[...$('isi').children].reduce((s,e)=>s+e.offsetHeight,0)>1140))}
 const op=(e,o,y=0,s=1)=>{e.style.opacity=o;e.style.transform=`translateY(${y}px) scale(${s})`};
 const arch=p=>{if(p>=1)return'none';if(p<=0)return'circle(0px at 0 0)';const w=p*3000,h=p*5200,y=960+p*1900,x=540;return`path("M${x-w/2} ${y}C${x-w/2} ${y-h*.5} ${x-w*.28} ${y-h*.85} ${x} ${y-h}C${x+w*.28} ${y-h*.85} ${x+w/2} ${y-h*.5} ${x+w/2} ${y}Z")`};
 const S1=D.s1,S2=D.s2,Q=D.q,TAP=[1.15,1.45,1.75].map(v=>S2+v);
