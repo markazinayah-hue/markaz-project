@@ -1,0 +1,34 @@
+name: Poster terjadwal jadi video tanpa suara (TikTok)
+
+on:
+  push:
+    branches: [poster-tiktok-video]
+    paths: [poster-antre/antre.json, poster-antre/render.py, .github/workflows/poster-antre.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: poster-antre
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pasang ffmpeg dan Pillow
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python3 -m pip install --upgrade pillow
+      - name: Buat video
+        run: python3 poster-antre/render.py
