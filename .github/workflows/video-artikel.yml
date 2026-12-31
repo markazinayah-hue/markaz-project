@@ -1,0 +1,54 @@
+# Video Reels dari satu artikel terbaru tiap hari; Publisher 2 mengambilnya (publisher/ArtikelVideo.gs).
+name: Video artikel otomatis
+
+on:
+  schedule:
+    - cron: '0 3 * * *'   # 06.00 waktu Riyadh; tayang pukul 19.00, ada waktu untuk dicek
+  workflow_dispatch:
+
+permissions:
+  contents: write   # hanya untuk video-artikel/riwayat.json
+
+concurrency:
+  group: video-artikel
+  cancel-in-progress: false
+
+jobs:
+  buat:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pasang alat (Chrome sudah ada di server GitHub)
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install playwright
+      - name: Pilih artikel dan buat video
+        run: |
+          aws s3 cp "s3://${R2_BUCKET}/video/artikel/antre.json" /tmp/lama.json --endpoint-url "${R2_ENDPOINT}" || echo "Antrean belum ada"
+          python3 video-artikel/jalan.py /tmp/lama.json video-artikel/keluar
+      - name: Kirim ke R2 (antre.json paling akhir)
+        if: hashFiles('video-artikel/keluar/antre.json') != ''
+        run: |
+          s3="s3://${R2_BUCKET}/video/artikel"
+          for f in video-artikel/keluar/*.mp4; do aws s3 cp "$f" "$s3/$(basename "$f")" --endpoint-url "${R2_ENDPOINT}" --content-type video/mp4; done
+          aws s3 cp video-artikel/keluar/antre.json "$s3/antre.json" --endpoint-url "${R2_ENDPOINT}" --content-type application/json --cache-control no-cache
+      - name: Simpan riwayat
+        if: hashFiles('video-artikel/riwayat.json') != ''
+        run: |
+          git config user.name video-artikel
+          git config user.email actions@users.noreply.github.com
+          git add video-artikel/riwayat.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Riwayat video artikel"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
