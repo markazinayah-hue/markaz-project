@@ -56,7 +56,7 @@ def main():
     nama = f"artikel-{a['id']}"
     (keluar / "video.mp4").rename(keluar / f"{nama}.mp4")
     sumber = list(dict.fromkeys(x["sumber"] for x in info["adegan"] if x["sumber"]))
-    caption = "\n\n".join(filter(None, [judul, "Rujukan: " + "; ".join(sumber) if sumber else "", "Selengkapnya: " + a["link"]]))
+    caption = "\n\n".join(filter(None, [judul, "Rujukan: " + "; ".join(sumber) if sumber else "", info.get("kredit", "") and info["kredit"] + " (quran.com)", "Selengkapnya: " + a["link"]]))
     hari = str(datetime.datetime.now(ZoneInfo("Asia/Riyadh")).date())
     antre = [x for x in baca(lama, []) if x["tanggal"] >= hari and x["tanggal"] != hari]
     antre.append({"id": nama, "tanggal": hari, "judul": judul, "caption": caption,

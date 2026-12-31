@@ -23,15 +23,22 @@ def buat(nomor, keluar, tiruan=None, peramban=None):
         pg.goto(f"{LAMAN}#artikel-{int(nomor)}", wait_until="load", timeout=120000)
         pg.wait_for_function("() => document.getElementById('vr-ckabar').textContent.startsWith('Terpilih')", timeout=120000)
         # kalimat pengantar yang menggantung ("... bersabda:") tidak ikut jadi adegan
-        pg.evaluate("() => { const r = window.__reels, s = r.st; s.adegan = s.adegan.filter(a => !(a.j === 'teks' && /:\\s*$/.test(a.teks || ''))); s.mode = 'ai'; s.mutu = 720; r.segar(); }")
-        pg.evaluate("() => document.getElementById('vr-buat').click()")
-        pg.wait_for_function("() => window.__hasil || /belum|dihentikan/i.test(document.getElementById('vr-vkabar').textContent)", timeout=1500000, polling=2000)
+        pg.evaluate("() => { const r = window.__reels, s = r.st; s.adegan = s.adegan.filter(a => !(a.j === 'teks' && /:\\s*$/.test(a.teks || ''))); s.mode = 'ai'; s.qari = 'husary'; s.mutu = 720; r.segar(); }")
+        def klik():
+            pg.evaluate("() => { document.getElementById('vr-vkabar').textContent = ''; document.getElementById('vr-buat').click(); }")
+            pg.wait_for_function("() => window.__hasil || /belum|dihentikan/i.test(document.getElementById('vr-vkabar').textContent)", timeout=1500000, polling=2000)
+
+        klik()
+        # ayat dibaca qari; bila rekamannya tidak bisa diunduh, ayat tampil saja (tidak dibacakan suara mesin)
+        if pg.evaluate("() => !window.__hasil && document.getElementById('vr-vkabar').textContent.startsWith('Bacaan ayat')"):
+            pg.evaluate("() => { const r = window.__reels; r.st.qari = 'tanpa'; r.segar(); }")
+            klik()
         if not pg.evaluate("() => !!window.__hasil"):
             sys.exit("Gagal: " + pg.evaluate("() => document.getElementById('vr-vkabar').textContent") + " | " + " ; ".join(galat[-5:]))
         data = pg.evaluate("""() => new Promise(y => { const r = new FileReader(); r.onload = () => y(r.result.split(',')[1]); r.readAsDataURL(window.__hasil); })""")
         info = pg.evaluate("""() => { const s = window.__reels.S(), st = window.__reels.st; return {
             total: s.total, adegan: s.adegan.map((a, i) => ({ mulai: s.mulai[i], jenis: a.j, teks: a.teks || '', ar: a.ar || '', sumber: a.src || '' })),
-            suara: st.tokoh, mode: st.mode, kabar: document.getElementById('vr-vkabar').textContent }; }""")
+            suara: st.tokoh, qari: st.qari, kredit: s.kreditQ || '', mode: st.mode, kabar: document.getElementById('vr-vkabar').textContent }; }""")
         (keluar / "mentah.mp4").write_bytes(base64.b64decode(data))
         (keluar / "info.json").write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf-8")
         b.close()
